@@ -1,0 +1,11 @@
+{
+  "name": "autotouch",
+  "url": "https://www.autotouch.ai",
+  "license": "MIT",
+  "tags": ["autotouch", "api", "sdk", "sales", "crm", "rest"],
+  "description": "Official Haxe client SDK for the Autotouch AI REST API",
+  "version": "0.1.0",
+  "releasenote": "Initial release covering Auth, Leads, and Companies REST endpoints.",
+  "contributors": ["autotouchai"],
+  "classPath": "src"
+}

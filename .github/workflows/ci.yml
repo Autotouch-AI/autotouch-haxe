@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-package:
+    name: Haxe tests and Haxelib package check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: 4.3.7
+
+      - name: Run unit test suite
+        run: haxe -cp src -cp test -main TestMain --interp
+
+      - name: Build Haxelib release archive
+        run: zip -r autotouch-0.1.0.zip haxelib.json src README.md LICENSE
+
+      - name: Verify local Haxelib installation
+        run: |
+          haxelib newrepo
+          haxelib install autotouch-0.1.0.zip --always
+          haxelib list
+          haxe -lib autotouch -cp test -main TestMain --interp
