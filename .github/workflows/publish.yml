@@ -1,0 +1,44 @@
+name: Publish to Haxelib
+
+on:
+  workflow_dispatch:
+    inputs:
+      register:
+        description: "Register the autotouchai Haxelib account before submitting"
+        required: false
+        default: "true"
+        type: string
+
+jobs:
+  publish:
+    name: Publish autotouch to lib.haxe.org
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: 4.3.7
+
+      - name: Run unit test suite
+        run: haxe -cp src -cp test -main TestMain --interp
+
+      - name: Build Haxelib archive
+        run: zip -r autotouch-0.1.0.zip haxelib.json src README.md LICENSE
+
+      - name: Register Haxelib user (if requested)
+        if: ${{ inputs.register == 'true' }}
+        env:
+          HAXELIB_PASSWORD: ${{ secrets.HAXELIB_PASSWORD }}
+        run: |
+          set +x
+          haxelib register autotouchai nic@autotouch.ai "Autotouch AI" "$HAXELIB_PASSWORD" "$HAXELIB_PASSWORD" || true
+
+      - name: Submit package to Haxelib
+        env:
+          HAXELIB_PASSWORD: ${{ secrets.HAXELIB_PASSWORD }}
+        run: |
+          set +x
+          printf "%s\n" "$HAXELIB_PASSWORD" | haxelib submit autotouch-0.1.0.zip autotouchai "$HAXELIB_PASSWORD"
